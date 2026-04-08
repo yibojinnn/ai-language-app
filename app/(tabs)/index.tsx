@@ -1,98 +1,133 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
-
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import { useState } from 'react';
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  TouchableWithoutFeedback,
+  Keyboard,
+} from 'react-native';
+import { useSavedItems } from '../../contexts/SavedItemsContext';
 
 export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+  const [input, setInput] = useState('');
+  const [result, setResult] = useState('');
+  const { addSavedItem, removeSavedItem, isItemSaved, savedItems } = useSavedItems();
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+  const handleTranslate = () => {
+    if (!input.trim()) return;
+
+    const translated = `English translation of: ${input}`;
+    setResult(translated);
+    Keyboard.dismiss();
+  };
+
+  const handleSaveToggle = () => {
+    if (!result) return;
+
+    if (isItemSaved(result)) {
+      removeSavedItem(result);
+    } else {
+      addSavedItem(result);
+    }
+
+    Keyboard.dismiss();
+  };
+
+  const saved = result ? isItemSaved(result) : false;
+
+  return (
+    <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+      <View
+        style={{
+          flex: 1,
+          backgroundColor: '#fff',
+          paddingHorizontal: 24,
+          paddingTop: 80,
+        }}
+      >
+        <Text style={{ fontSize: 30, fontWeight: '600', marginBottom: 20 }}>
+          Translate
+        </Text>
+
+        <TextInput
+          value={input}
+          onChangeText={setInput}
+          placeholder="Type Chinese or English here..."
+          placeholderTextColor="#999"
+          multiline={false}
+          returnKeyType="done"
+          onSubmitEditing={handleTranslate}
+          blurOnSubmit={true}
+          style={{
+            height: 88,
+            borderWidth: 1,
+            borderColor: '#d9d9d9',
+            borderRadius: 16,
+            paddingHorizontal: 16,
+            fontSize: 22,
+            fontWeight: '500',
+            marginBottom: 20,
+          }}
+        />
+
+        <TouchableOpacity
+          onPress={handleTranslate}
+          style={{
+            backgroundColor: '#111',
+            paddingVertical: 16,
+            borderRadius: 14,
+            alignItems: 'center',
+            marginBottom: 24,
+          }}
+        >
+          <Text style={{ color: '#fff', fontSize: 16, fontWeight: '600' }}>
+            Translate
+          </Text>
+        </TouchableOpacity>
+
+        <View
+          style={{
+            borderWidth: 1,
+            borderColor: '#e5e5e5',
+            borderRadius: 16,
+            padding: 16,
+            marginBottom: 24,
+          }}
+        >
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              marginBottom: 10,
+            }}
+          >
+            <Text style={{ fontSize: 14, fontWeight: '600' }}>
+              English Translation
+            </Text>
+
+            <TouchableOpacity onPress={handleSaveToggle}>
+              <Text
+                style={{
+                  fontSize: 24,
+                  color: saved ? '#D4AF37' : '#999',
+                }}
+              >
+                ★
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          <Text style={{ fontSize: 16, color: '#333' }}>
+            {result || 'Your translation will appear here.'}
+          </Text>
+        </View>
+
+        <Text style={{ fontSize: 14, color: '#999' }}>
+          Saved count: {savedItems.length}
+        </Text>
+      </View>
+    </TouchableWithoutFeedback>
   );
 }
-
-const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
-  },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-  },
-});
